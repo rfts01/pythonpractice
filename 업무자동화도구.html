@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>업무 자동화 도구모음</title>
+<style>
+  :root{
+    --green:#1a7a4c; --green-dark:#14603b; --green-light:#e8f5ee;
+    --bg:#f4f6f5; --card:#ffffff; --line:#dfe5e2; --text:#1f2937; --muted:#6b7280;
+    --accent:#0f766e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Malgun Gothic','맑은 고딕',system-ui,-apple-system,sans-serif;
+    background:var(--bg); color:var(--text); font-size:15px; line-height:1.5;
+  }
+  header{
+    background:linear-gradient(135deg,var(--green),var(--green-dark));
+    color:#fff; padding:18px 24px; box-shadow:0 2px 8px rgba(0,0,0,.12);
+  }
+  header h1{margin:0; font-size:20px; display:flex; align-items:center; gap:10px;}
+  header p{margin:4px 0 0; font-size:13px; opacity:.9;}
+  .wrap{max-width:1000px; margin:0 auto; padding:16px;}
+  .tabs{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;}
+  .tab{
+    padding:9px 14px; background:var(--card); border:1px solid var(--line);
+    border-radius:8px; cursor:pointer; font-size:14px; user-select:none; transition:.15s;
+  }
+  .tab:hover{border-color:var(--green);}
+  .tab.active{background:var(--green); color:#fff; border-color:var(--green); font-weight:bold;}
+  .panel{display:none; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px;}
+  .panel.active{display:block;}
+  .panel h2{margin:0 0 6px; font-size:17px; color:var(--green-dark);}
+  .desc{background:var(--green-light); border-left:4px solid var(--green); padding:10px 12px;
+    border-radius:6px; font-size:13px; color:#375c48; margin-bottom:16px;}
+  label{font-size:13px; font-weight:bold; color:var(--muted); display:block; margin:12px 0 5px;}
+  textarea,input[type=text],input[type=number],input[type=date],select{
+    width:100%; padding:10px; border:1px solid var(--line); border-radius:8px;
+    font-family:inherit; font-size:14px; background:#fff; color:var(--text);
+  }
+  textarea{resize:vertical; min-height:120px; font-family:'Consolas',monospace;}
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;}
+  .row>div{flex:1; min-width:140px;}
+  .btns{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0;}
+  button{
+    padding:9px 16px; background:var(--green); color:#fff; border:none;
+    border-radius:8px; cursor:pointer; font-size:14px; font-weight:bold; transition:.15s;
+  }
+  button:hover{background:var(--green-dark);}
+  button.ghost{background:#fff; color:var(--green); border:1px solid var(--green);}
+  button.ghost:hover{background:var(--green-light);}
+  button.gray{background:#eef0ef; color:#4b5563;}
+  button.gray:hover{background:#e0e3e1;}
+  .out{background:#f8faf9; border:1px dashed var(--line); border-radius:8px; padding:12px;
+    margin-top:12px; font-size:14px; white-space:pre-wrap; word-break:break-word; min-height:40px;}
+  .stat{display:inline-block; background:var(--green-light); color:var(--green-dark);
+    padding:6px 12px; border-radius:20px; margin:4px 6px 4px 0; font-size:13px; font-weight:bold;}
+  .check{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text); font-weight:normal;}
+  .check input{width:auto;}
+  .todo-item{display:flex; align-items:center; gap:10px; padding:10px; border:1px solid var(--line);
+    border-radius:8px; margin-bottom:8px; background:#fff;}
+  .todo-item.done span{text-decoration:line-through; color:var(--muted);}
+  .todo-item span{flex:1;}
+  .todo-item button{padding:4px 10px; font-size:12px;}
+  table.gen{border-collapse:collapse; width:100%; margin-top:10px; font-size:13px;}
+  table.gen th,table.gen td{border:1px solid var(--line); padding:7px 9px; text-align:left;}
+  table.gen th{background:var(--green-light); color:var(--green-dark);}
+  .small{font-size:12px; color:var(--muted);}
+  .savemsg{font-size:12px; color:var(--green); margin-left:8px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:20px;}
+  .kbd{background:#eef0ef; border-radius:4px; padding:1px 6px; font-size:12px; font-family:monospace;}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌿 업무 자동화 도구모음</h1>
+  <p>설치 없이 브라우저에서 바로 쓰는 사무 도구 · 인터넷 없이도 작동 · 데이터는 내 PC에만 저장</p>
+</header>
+
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+
+  <!-- 1. 텍스트 정리 -->
+  <section class="panel active" data-panel="text">
+    <h2>📝 텍스트 정리</h2>
+    <div class="desc">여러 줄로 된 명단·목록을 붙여넣고, 중복 제거·정렬·공백 정리를 한 번에 처리합니다. 엑셀 한 열을 복사해서 붙여넣어도 됩니다.</div>
+    <label>정리할 텍스트 (한 줄에 하나씩)</label>
+    <textarea id="txtIn" placeholder="홍길동&#10;김철수&#10;홍길동&#10;   이영희   "></textarea>
+    <div class="btns">
+      <label class="check"><input type="checkbox" id="txtDup" checked> 중복 줄 제거</label>
+      <label class="check"><input type="checkbox" id="txtBlank" checked> 빈 줄 제거</label>
+      <label class="check"><input type="checkbox" id="txtTrim" checked> 앞뒤 공백 제거</label>
+      <label class="check"><input type="checkbox" id="txtSort"> 가나다순 정렬</label>
+      <label class="check"><input type="checkbox" id="txtNum"> 번호 매기기(1. 2. 3.)</label>
+    </div>
+    <div class="btns">
+      <button onclick="doText()">정리하기</button>
+      <button class="ghost" onclick="copyEl('txtOut')">결과 복사</button>
+      <button class="gray" onclick="txtIn.value='';txtOut.textContent=''">지우기</button>
+    </div>
+    <div id="txtStat"></div>
+    <div class="out" id="txtOut"></div>
+  </section>
+
+  <!-- 2. 날짜 계산기 -->
+  <section class="panel" data-panel="date">
+    <h2>📅 날짜 계산기</h2>
+    <div class="desc">사업 마감일까지 며칠 남았는지(D-day), 두 날짜 사이의 기간, 특정일로부터 며칠 뒤 날짜 등을 계산합니다. 주말을 뺀 근무일 계산도 됩니다.</div>
+
+    <label>① D-day (목표일까지 남은 날)</label>
+    <div class="row">
+      <div><input type="date" id="ddayDate"></div>
+      <div><button onclick="calcDday()">계산</button></div>
+    </div>
+    <div class="out" id="ddayOut" style="min-height:20px"></div>
+
+    <label>② 두 날짜 사이 기간</label>
+    <div class="row">
+      <div><input type="date" id="d1"></div>
+      <div><input type="date" id="d2"></div>
+      <div><button onclick="calcBetween()">계산</button></div>
+    </div>
+    <div class="out" id="betweenOut" style="min-height:20px"></div>
+
+    <label>③ 특정일 + N일 후/전 날짜</label>
+    <div class="row">
+      <div><input type="date" id="d3"></div>
+      <div><input type="number" id="dn" placeholder="예: 7 또는 -7"></div>
+      <div>
+        <select id="dmode">
+          <option value="cal">달력일(주말 포함)</option>
+          <option value="biz">근무일(주말 제외)</option>
+        </select>
+      </div>
+      <div><button onclick="calcAdd()">계산</button></div>
+    </div>
+    <div class="out" id="addOut" style="min-height:20px"></div>
+  </section>
+
+  <!-- 3. 찾기/바꾸기 -->
+  <section class="panel" data-panel="replace">
+    <h2>🔁 일괄 찾기·바꾸기</h2>
+    <div class="desc">긴 문서에서 특정 단어를 한꺼번에 바꿉니다. 여러 개를 동시에 바꾸려면 아래 규칙칸에 <span class="kbd">찾을말=>바꿀말</span> 형식으로 한 줄에 하나씩 적으세요.</div>
+    <label>원본 텍스트</label>
+    <textarea id="repIn" placeholder="여기에 문서를 붙여넣으세요"></textarea>
+    <label>바꾸기 규칙 (한 줄에 하나씩, 예: 홍길동=>홍길순)</label>
+    <textarea id="repRules" style="min-height:80px" placeholder="한국환경공단=>공단&#10;2025=>2026"></textarea>
+    <div class="btns">
+      <label class="check"><input type="checkbox" id="repCase"> 대소문자 구분</label>
+      <button onclick="doReplace()">바꾸기 실행</button>
+      <button class="ghost" onclick="copyEl('repOut')">결과 복사</button>
+    </div>
+    <div id="repStat"></div>
+    <div class="out" id="repOut"></div>
+  </section>
+
+  <!-- 4. 표 변환 -->
+  <section class="panel" data-panel="table">
+    <h2>📊 엑셀 표 → 문서용 표 변환</h2>
+    <div class="desc">엑셀에서 표 영역을 복사(<span class="kbd">Ctrl+C</span>)해 아래에 붙여넣으면, 이메일·게시판·마크다운·HWP에 붙일 수 있는 형태로 바꿔줍니다.</div>
+    <label>엑셀에서 복사한 표 붙여넣기</label>
+    <textarea id="tblIn" placeholder="엑셀 셀 여러 개를 복사해서 붙여넣으세요"></textarea>
+    <div class="btns">
+      <button onclick="doTable('md')">마크다운 표</button>
+      <button onclick="doTable('html')">HTML 표</button>
+      <button onclick="doTable('preview')">미리보기</button>
+      <button class="ghost" onclick="copyEl('tblOut')">결과 복사</button>
+    </div>
+    <div class="out" id="tblOut"></div>
+    <div id="tblPreview"></div>
+  </section>
+
+  <!-- 5. 글자수 세기 -->
+  <section class="panel" data-panel="count">
+    <h2>🔢 글자수·단어수 세기</h2>
+    <div class="desc">보도자료·공문 작성 시 글자수 제한 확인에 유용합니다. 입력하는 즉시 자동으로 세어집니다.</div>
+    <label>텍스트 입력</label>
+    <textarea id="cntIn" oninput="doCount()" placeholder="여기에 입력하면 자동으로 세어집니다"></textarea>
+    <div id="cntStat" style="margin-top:12px"></div>
+  </section>
+
+  <!-- 6. 할 일 관리 -->
+  <section class="panel" data-panel="todo">
+    <h2>✅ 할 일 관리</h2>
+    <div class="desc">오늘 처리할 업무를 적어두세요. 브라우저를 닫아도 이 PC에 그대로 저장됩니다(다른 PC에는 안 보임).</div>
+    <div class="row">
+      <div><input type="text" id="todoIn" placeholder="할 일을 입력하고 Enter" onkeydown="if(event.key==='Enter')addTodo()"></div>
+      <div style="flex:0"><button onclick="addTodo()">추가</button></div>
+    </div>
+    <div id="todoList" style="margin-top:14px"></div>
+    <div class="small" id="todoCount"></div>
+  </section>
+
+  <!-- 7. 업무 메모 -->
+  <section class="panel" data-panel="memo">
+    <h2>🗒️ 업무 메모장</h2>
+    <div class="desc">전화 메모, 회의 내용 등을 자유롭게 적어두세요. 입력하는 즉시 이 PC에 자동 저장됩니다.<span class="savemsg" id="memoSaved"></span></div>
+    <textarea id="memoArea" style="min-height:300px" oninput="saveMemo()" placeholder="자동 저장됩니다..."></textarea>
+  </section>
+
+  <!-- 8. 추첨/순서정하기 -->
+  <section class="panel" data-panel="draw">
+    <h2>🎲 순서·추첨 정하기</h2>
+    <div class="desc">회의 발표 순서, 청소 당번, 경품 추첨 등을 공정하게 무작위로 정합니다. 명단을 한 줄에 하나씩 입력하세요.</div>
+    <label>명단</label>
+    <textarea id="drawIn" placeholder="1팀&#10;2팀&#10;3팀"></textarea>
+    <div class="row">
+      <div style="flex:0; min-width:180px">
+        <label style="margin-top:0">뽑을 인원 (순서 전체는 비워두기)</label>
+        <input type="number" id="drawN" placeholder="예: 1">
+      </div>
+      <div style="flex:0"><button onclick="doDraw()">추첨!</button></div>
+    </div>
+    <div class="out" id="drawOut"></div>
+  </section>
+
+</div>
+
+<footer>
+  🌿 업무 자동화 도구모음 · 모든 데이터는 인터넷으로 전송되지 않고 이 컴퓨터에만 저장됩니다
+</footer>
+
+<script>
+/* ---------- 탭 ---------- */
+const TABS=[
+  ['text','📝 텍스트 정리'],['date','📅 날짜 계산'],['replace','🔁 찾기·바꾸기'],
+  ['table','📊 표 변환'],['count','🔢 글자수'],['todo','✅ 할 일'],
+  ['memo','🗒️ 메모'],['draw','🎲 추첨']
+];
+const tabsEl=document.getElementById('tabs');
+TABS.forEach((t,i)=>{
+  const b=document.createElement('div');
+  b.className='tab'+(i===0?' active':''); b.textContent=t[1]; b.dataset.t=t[0];
+  b.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelector('.panel[data-panel="'+t[0]+'"]').classList.add('active');
+  };
+  tabsEl.appendChild(b);
+});
+
+/* ---------- 공통 ---------- */
+function copyEl(id){
+  const t=document.getElementById(id).textContent;
+  if(!t){alert('복사할 내용이 없습니다.');return;}
+  navigator.clipboard.writeText(t).then(()=>toast('복사되었습니다')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
+    ta.select();document.execCommand('copy');ta.remove();toast('복사되었습니다');
+  });
+}
+function toast(msg){
+  const d=document.createElement('div');d.textContent=msg;
+  d.style.cssText='position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;z-index:999;opacity:0;transition:.3s';
+  document.body.appendChild(d);requestAnimationFrame(()=>d.style.opacity='1');
+  setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),300);},1500);
+}
+
+/* ---------- 1. 텍스트 정리 ---------- */
+function doText(){
+  let lines=document.getElementById('txtIn').value.split('\n');
+  if(document.getElementById('txtTrim').checked) lines=lines.map(l=>l.trim());
+  if(document.getElementById('txtBlank').checked) lines=lines.filter(l=>l.length>0);
+  if(document.getElementById('txtDup').checked) lines=[...new Set(lines)];
+  if(document.getElementById('txtSort').checked) lines.sort((a,b)=>a.localeCompare(b,'ko'));
+  if(document.getElementById('txtNum').checked) lines=lines.map((l,i)=>(i+1)+'. '+l);
+  document.getElementById('txtOut').textContent=lines.join('\n');
+  document.getElementById('txtStat').innerHTML='<span class="stat">결과 '+lines.length+'줄</span>';
+}
+
+/* ---------- 2. 날짜 ---------- */
+function fmt(d){const w=['일','월','화','수','목','금','토'];
+  return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+w[d.getDay()]+')';}
+function calcDday(){
+  const v=document.getElementById('ddayDate').value;
+  if(!v){document.getElementById('ddayOut').textContent='날짜를 선택하세요.';return;}
+  const target=new Date(v+'T00:00:00');const today=new Date();today.setHours(0,0,0,0);
+  const diff=Math.round((target-today)/86400000);
+  let msg=fmt(target)+' 까지 ';
+  if(diff>0)msg+='D-'+diff+' (오늘 포함 '+(diff+1)+'일 남음)';
+  else if(diff===0)msg+='D-day (오늘입니다!)';
+  else msg+='D+'+(-diff)+' ('+(-diff)+'일 지남)';
+  document.getElementById('ddayOut').textContent=msg;
+}
+function calcBetween(){
+  const a=document.getElementById('d1').value,b=document.getElementById('d2').value;
+  if(!a||!b){document.getElementById('betweenOut').textContent='두 날짜를 모두 선택하세요.';return;}
+  let s=new Date(a+'T00:00:00'),e=new Date(b+'T00:00:00');
+  if(s>e){[s,e]=[e,s];}
+  const days=Math.round((e-s)/86400000);
+  let biz=0;const c=new Date(s);
+  while(c<=e){const d=c.getDay();if(d!==0&&d!==6)biz++;c.setDate(c.getDate()+1);}
+  document.getElementById('betweenOut').textContent=
+    '총 '+days+'일 (양쪽 끝 포함 '+(days+1)+'일)\n근무일(주말 제외): '+biz+'일';
+}
+function calcAdd(){
+  const v=document.getElementById('d3').value,n=parseInt(document.getElementById('dn').value);
+  if(!v||isNaN(n)){document.getElementById('addOut').textContent='날짜와 일수를 입력하세요.';return;}
+  const d=new Date(v+'T00:00:00');
+  if(document.getElementById('dmode').value==='cal'){
+    d.setDate(d.getDate()+n);
+    document.getElementById('addOut').textContent='→ '+fmt(d);
+  }else{
+    let cnt=Math.abs(n),step=n>=0?1:-1;
+    while(cnt>0){d.setDate(d.getDate()+step);const w=d.getDay();if(w!==0&&w!==6)cnt--;}
+    document.getElementById('addOut').textContent='→ '+fmt(d)+' (근무일 기준)';
+  }
+}
+
+/* ---------- 3. 찾기·바꾸기 ---------- */
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function doReplace(){
+  let text=document.getElementById('repIn').value;
+  const rules=document.getElementById('repRules').value.split('\n');
+  const flags=document.getElementById('repCase').checked?'g':'gi';
+  let count=0;
+  rules.forEach(r=>{
+    const p=r.split('=>');
+    if(p.length===2&&p[0]){
+      const re=new RegExp(esc(p[0]),flags);
+      const m=text.match(re);if(m)count+=m.length;
+      text=text.replace(re,p[1]);
+    }
+  });
+  document.getElementById('repOut').textContent=text;
+  document.getElementById('repStat').innerHTML='<span class="stat">'+count+'곳 변경됨</span>';
+}
+
+/* ---------- 4. 표 변환 ---------- */
+function parseTable(){
+  const raw=document.getElementById('tblIn').value.trim();
+  if(!raw)return null;
+  return raw.split('\n').map(r=>r.split('\t'));
+}
+function doTable(mode){
+  const rows=parseTable();
+  const out=document.getElementById('tblOut'),pv=document.getElementById('tblPreview');
+  pv.innerHTML='';
+  if(!rows){out.textContent='엑셀에서 표를 복사해 붙여넣으세요.';return;}
+  if(mode==='md'){
+    let s='| '+rows[0].join(' | ')+' |\n';
+    s+='| '+rows[0].map(()=>'---').join(' | ')+' |\n';
+    for(let i=1;i<rows.length;i++)s+='| '+rows[i].join(' | ')+' |\n';
+    out.textContent=s;
+  }else if(mode==='html'){
+    let s='<table border="1" cellpadding="6" cellspacing="0">\n  <tr>'+rows[0].map(c=>'<th>'+c+'</th>').join('')+'</tr>\n';
+    for(let i=1;i<rows.length;i++)s+='  <tr>'+rows[i].map(c=>'<td>'+c+'</td>').join('')+'</tr>\n';
+    s+='</table>';out.textContent=s;
+  }else{
+    out.textContent='아래 미리보기 (그대로 HWP/메일에 복사 가능)';
+    let t='<table class="gen"><tr>'+rows[0].map(c=>'<th>'+c+'</th>').join('')+'</tr>';
+    for(let i=1;i<rows.length;i++)t+='<tr>'+rows[i].map(c=>'<td>'+c+'</td>').join('')+'</tr>';
+    t+='</table>';pv.innerHTML=t;
+  }
+}
+
+/* ---------- 5. 글자수 ---------- */
+function doCount(){
+  const t=document.getElementById('cntIn').value;
+  const noSpace=t.replace(/\s/g,'').length;
+  const words=t.trim()?t.trim().split(/\s+/).length:0;
+  const lines=t?t.split('\n').length:0;
+  const bytes=new Blob([t]).size;
+  document.getElementById('cntStat').innerHTML=
+    '<span class="stat">전체 글자: '+t.length+'</span>'+
+    '<span class="stat">공백 제외: '+noSpace+'</span>'+
+    '<span class="stat">단어 수: '+words+'</span>'+
+    '<span class="stat">줄 수: '+lines+'</span>'+
+    '<span class="stat">바이트: '+bytes+' B</span>';
+}
+doCount();
+
+/* ---------- 6. 할 일 ---------- */
+function getTodos(){try{return JSON.parse(localStorage.getItem('todos_env')||'[]');}catch(e){return[];}}
+function saveTodos(t){localStorage.setItem('todos_env',JSON.stringify(t));}
+function renderTodos(){
+  const list=getTodos(),el=document.getElementById('todoList');el.innerHTML='';
+  list.forEach((t,i)=>{
+    const d=document.createElement('div');d.className='todo-item'+(t.done?' done':'');
+    d.innerHTML='<input type="checkbox" '+(t.done?'checked':'')+'><span></span>'+
+      '<button class="gray" style="padding:4px 10px">삭제</button>';
+    d.querySelector('span').textContent=t.text;
+    d.querySelector('input').onclick=()=>{list[i].done=!list[i].done;saveTodos(list);renderTodos();};
+    d.querySelector('button').onclick=()=>{list.splice(i,1);saveTodos(list);renderTodos();};
+    el.appendChild(d);
+  });
+  const done=list.filter(t=>t.done).length;
+  document.getElementById('todoCount').textContent=
+    list.length?('총 '+list.length+'건 중 '+done+'건 완료'):'할 일이 없습니다.';
+}
+function addTodo(){
+  const inp=document.getElementById('todoIn'),v=inp.value.trim();if(!v)return;
+  const list=getTodos();list.push({text:v,done:false});saveTodos(list);inp.value='';renderTodos();
+}
+renderTodos();
+
+/* ---------- 7. 메모 ---------- */
+const memoArea=document.getElementById('memoArea');
+memoArea.value=localStorage.getItem('memo_env')||'';
+let memoTimer;
+function saveMemo(){
+  localStorage.setItem('memo_env',memoArea.value);
+  clearTimeout(memoTimer);
+  document.getElementById('memoSaved').textContent='저장됨 ✓';
+  memoTimer=setTimeout(()=>document.getElementById('memoSaved').textContent='',1500);
+}
+
+/* ---------- 8. 추첨 ---------- */
+function doDraw(){
+  let names=document.getElementById('drawIn').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(names.length<1){document.getElementById('drawOut').textContent='명단을 입력하세요.';return;}
+  for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]];}
+  const n=parseInt(document.getElementById('drawN').value);
+  let out;
+  if(!isNaN(n)&&n>0){out='🎯 추첨 결과 ('+n+'명)\n\n'+names.slice(0,n).map((x,i)=>(i+1)+'. '+x).join('\n');}
+  else{out='🎯 무작위 순서\n\n'+names.map((x,i)=>(i+1)+'번: '+x).join('\n');}
+  document.getElementById('drawOut').textContent=out;
+}
+</script>
+</body>
+</html>
